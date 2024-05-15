@@ -3,6 +3,9 @@ const cors = require('cors');
 require('dotenv').config();
 const app = express();
 const port = process.env.PORT || 8000;
+//----------mongodb
+const { MongoClient, ServerApiVersion } = require('mongodb');
+const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASSKEY}@clustermuntasir.bwzlexy.mongodb.net/?retryWrites=true&w=majority&appName=clusterMuntasir`;
 
 //middleware
 app.use(cors());
@@ -13,10 +16,7 @@ app.get('/', async (req, res) => {
   res.send("hello from the server side");
 })
 
-//----------mongodb
 
-const { MongoClient, ServerApiVersion } = require('mongodb');
-const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASSKEY}@clustermuntasir.bwzlexy.mongodb.net/?retryWrites=true&w=majority&appName=clusterMuntasir`;
 
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
 const client = new MongoClient(uri, {
@@ -30,10 +30,46 @@ const client = new MongoClient(uri, {
 async function run() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
-    await client.connect();
+    // await client.connect();
     // Send a ping to confirm a successful connection
     await client.db("admin").command({ ping: 1 });
     console.log("Pinged your deployment. You successfully connected to MongoDB!");
+
+    const blogDB = client.db('BlogDatabase');
+    const wishlistDB = client.db('BlogWishList');
+
+    //get all blogs
+    app.get('/blog', async(req, res)=>{
+      const result = await blogDB.listCollections().toArray();
+      res.send(result);
+    })
+    
+    //get user blog data
+    app.get('/blog/:email', async(req, res)=>{
+      const userEmail = req.params.email;
+      const userBlogCollection = blogDB.collection(userEmail);
+      const result = await userBlogCollection.find().toArray();
+      res.send(result);
+    })
+    
+    //post to blog database
+    app.post('/blog/:email', async(req, res)=>{
+      const userEmail = req.params.email;
+      const newBlog = req.body;
+      const userBlogCollection = blogDB.collection(userEmail);
+      const result = await userBlogCollection.insertOne(newBlog);
+      res.send(result);
+    })
+
+    //post to wishlist blog database
+    app.post('/wishlist/:email', async(req, res)=>{
+      const userEmail = req.params.email;
+      const newBlog = req.body;
+      const userBlogCollection = wishlistDB.collection(userEmail);
+      const result = await userBlogCollection.insertOne(newBlog);
+      res.send(result);
+    })
+
   } finally {
     // Ensures that the client will close when you finish/error
     // await client.close();
@@ -48,5 +84,5 @@ run().catch(console.dir);
 
 
 app.listen(port, () => {
-  console.log('This server is running in the port: ' + port);
+  console.log("This server is running successfully on port: " + port);
 })
