@@ -4,7 +4,7 @@ require('dotenv').config();
 const app = express();
 const port = process.env.PORT || 8000;
 //----------mongodb
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASSKEY}@clustermuntasir.bwzlexy.mongodb.net/?retryWrites=true&w=majority&appName=clusterMuntasir`;
 
 //middleware
@@ -61,12 +61,30 @@ async function run() {
       res.send(result);
     })
 
+    //get wishlist
+    app.get('/wishlist/:email', async(req, res)=>{
+      const email = req.params.email;
+      const userWishListCollection = wishlistDB.collection(email);
+      const result = await userWishListCollection.find().toArray();
+      res.send(result);
+    })
+
     //post to wishlist blog database
     app.post('/wishlist/:email', async(req, res)=>{
       const userEmail = req.params.email;
       const newBlog = req.body;
-      const userBlogCollection = wishlistDB.collection(userEmail);
-      const result = await userBlogCollection.insertOne(newBlog);
+      const userWishListCollection = wishlistDB.collection(userEmail);
+      const result = await userWishListCollection.insertOne(newBlog);
+      res.send(result);
+    })
+    
+    //delete blog from wishlist
+    app.delete('/wishlist/:id', async(req, res)=>{
+      const id = req.params.id;
+      const userEmail = req.body.email;
+      const query = {_id: new ObjectId(id)};
+      const userWishListCollection = wishlistDB.collection(userEmail);
+      const result = await userWishListCollection.deleteOne(query);
       res.send(result);
     })
 
