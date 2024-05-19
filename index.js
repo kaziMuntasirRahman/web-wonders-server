@@ -16,6 +16,9 @@ app.get('/', async (req, res) => {
   res.send("hello from the server side");
 })
 
+app.get('/test', async (req, res) => {
+  res.send("hello, this is testing...");
+})
 
 
 // Create a MongoClient with a MongoClientOptions object to set the Stable API version
@@ -31,13 +34,14 @@ async function run() {
   try {
     // Connect the client to the server	(optional starting in v4.7)
     // await client.connect();
-    // Send a ping to confirm a successful connection
-    await client.db("admin").command({ ping: 1 });
-    console.log("Pinged your deployment. You successfully connected to MongoDB!");
-
+    
+    
     const blogDB = client.db('BlogDatabase');
     const wishlistDB = client.db('BlogWishList');
-
+    
+    app.get('/testing', async (req, res) => {
+      res.send("hello, this is testing inside run function");
+    })
     //get all blogs
     app.get('/blog', async(req, res)=>{
       const result = await blogDB.listCollections().toArray();
@@ -88,16 +92,24 @@ async function run() {
       res.send(result);
     })
 
+    // Send a ping to confirm a successful connection
+    await client.db("admin").command({ ping: 1 });
+    console.log("Pinged your deployment. You successfully connected to MongoDB!");
   } finally {
     // Ensures that the client will close when you finish/error
     // await client.close();
   }
 }
-run().catch(console.dir);
+// run().catch(console.dir);
 
-
-
-
+// Call the run function
+run().then(() => {
+  app.listen(port, () => {
+    console.log("Server is running successfully on port: " + port);
+  });
+}).catch(error => {
+  console.error('Error running the application:', error);
+});
 
 
 
