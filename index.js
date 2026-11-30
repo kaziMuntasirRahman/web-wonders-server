@@ -83,6 +83,16 @@ async function run() {
       res.send(result);
     })
 
+    //delete a blog
+    app.delete('/blog/:email/:id', async(req, res)=>{
+      const userEmail = req.params.email;
+      const id = req.params.id;
+      const query = {_id: new ObjectId(id)};
+      const userBlogCollection = blogDB.collection(userEmail);
+      const result = await userBlogCollection.deleteOne(query);
+      res.send(result);
+    })
+
     //get wishlist
     app.get('/wishlist/:email', async(req, res)=>{
       const email = req.params.email;
@@ -130,7 +140,3 @@ run().then(() => {
 });
 
 
-
-app.listen(port, () => {
-  console.log("This server is running successfully on port: " + port);
-})
