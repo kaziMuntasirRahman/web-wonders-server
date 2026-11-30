@@ -48,12 +48,30 @@ async function run() {
       res.send(result);
     })
     
-    //get user blog data
+    //get user blog data (supports search, category filter, sort and pagination)
+    //query params: ?search=...&category=...&sort=newest|oldest&page=1&limit=10
     app.get('/blog/:email', async(req, res)=>{
       const userEmail = req.params.email;
+      const { search, category, sort = 'newest', page = '1', limit = '10' } = req.query;
       const userBlogCollection = blogDB.collection(userEmail);
-      const result = await userBlogCollection.find().toArray();
-      res.send(result);
+      const query = {};
+      if (search) {
+        const regex = new RegExp(search, 'i');
+        query.$or = [{ title: regex }, { category: regex }];
+      }
+      if (category) {
+        query.category = category;
+      }
+      const sortOrder = sort === 'oldest' ? 1 : -1;
+      const pageNumber = Math.max(parseInt(page, 10) || 1, 1);
+      const pageSize = Math.min(Math.max(parseInt(limit, 10) || 10, 1), 50);
+      const total = await userBlogCollection.countDocuments(query);
+      const result = await userBlogCollection.find(query)
+        .sort({ _id: sortOrder })
+        .skip((pageNumber - 1) * pageSize)
+        .limit(pageSize)
+        .toArray();
+      res.send({ total, page: pageNumber, limit: pageSize, blogs: result });
     })
     
     //post to blog database
