@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.2.0 — 2026-12-19
+
+### Added
+- `GET /blog/:email/:id` returns a single blog by id, with `400` for an
+  invalid id and `404` when no blog matches.
+- `GET /wishlist/:email` now supports `search` (matches `title` or
+  `category`, case-insensitive) and `sort` (`newest` / `oldest`).
+  Search text is escaped before it is used as a regular expression, so
+  characters like `[` or `(` no longer break the request.
+
 ## v1.1.0 — 2026-11-30
 
 ### Added
