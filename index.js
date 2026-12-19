@@ -108,11 +108,22 @@ async function run() {
       res.send(result);
     })
 
-    //get wishlist
+    //get wishlist (supports search and sort)
+    //query params: ?search=...&sort=newest|oldest
     app.get('/wishlist/:email', async(req, res)=>{
       const email = req.params.email;
+      const { search, sort = 'newest' } = req.query;
       const userWishListCollection = wishlistDB.collection(email);
-      const result = await userWishListCollection.find().toArray();
+      const query = {};
+      if (search) {
+        const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(escaped, 'i');
+        query.$or = [{ title: regex }, { category: regex }];
+      }
+      const sortOrder = sort === 'oldest' ? 1 : -1;
+      const result = await userWishListCollection.find(query)
+        .sort({ _id: sortOrder })
+        .toArray();
       res.send(result);
     })
 
