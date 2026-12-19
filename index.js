@@ -74,6 +74,21 @@ async function run() {
       res.send({ total, page: pageNumber, limit: pageSize, blogs: result });
     })
     
+    //get a single blog by id
+    app.get('/blog/:email/:id', async(req, res)=>{
+      const userEmail = req.params.email;
+      const id = req.params.id;
+      if (!ObjectId.isValid(id)) {
+        return res.status(400).send({ message: 'Invalid blog id' });
+      }
+      const userBlogCollection = blogDB.collection(userEmail);
+      const result = await userBlogCollection.findOne({ _id: new ObjectId(id) });
+      if (!result) {
+        return res.status(404).send({ message: 'Blog not found' });
+      }
+      res.send(result);
+    })
+
     //post to blog database
     app.post('/blog/:email', async(req, res)=>{
       const userEmail = req.params.email;
